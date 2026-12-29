@@ -321,6 +321,10 @@ QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdi
     border: 1.5px solid #0D9488;
 }
 
+QComboBox {
+    combobox-popup: 0;
+}
+
 QComboBox::drop-down, QDateEdit::drop-down {
     border: none;
     width: 26px;
@@ -334,14 +338,66 @@ QComboBox::down-arrow, QDateEdit::down-arrow {
     height: 12px;
 }
 
-QComboBox QAbstractItemView {
+QComboBox QAbstractItemView, QListView#smoothComboView {
     background-color: #FFFFFF;
     color: #0F172A;
     border: 1px solid #E2E8F0;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 4px;
+    outline: none;
     selection-background-color: #0D9488;
     selection-color: #FFFFFF;
+}
+
+QListView#smoothComboView::item {
+    border-radius: 7px;
+    padding: 4px 10px;
+}
+
+/* ---------- POS Category Filter Chips & Product Cards ---------- */
+QPushButton[categoryChip="true"] {
+    background-color: #F8FAFC;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    border-radius: 15px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+QPushButton[categoryChip="true"]:hover {
+    border-color: #0D9488;
+    color: #0D9488;
+    background-color: #E0F1F0;
+}
+
+QPushButton[categoryChip="true"]:checked {
+    background-color: #0D9488;
+    color: #FFFFFF;
+    border-color: #0D9488;
+}
+
+QFrame[productCard="true"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 13px;
+}
+
+QFrame[productCard="true"]:hover {
+    border: 1.5px solid #0D9488;
+    background-color: #ECF6F5;
+}
+
+QFrame[productCard="true"][inCart="true"] {
+    border: 2px solid #0D9488;
+    background-color: #E0F1F0;
+}
+
+QLabel#cardPriceLabel {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0D9488;
+    background: transparent;
 }
 
 /* ---------- SpinBoxes (Clear + / - buttons) ---------- */
@@ -353,8 +409,10 @@ QSpinBox::up-button, QDoubleSpinBox::up-button {
     subcontrol-origin: border;
     subcontrol-position: top right;
     width: 26px;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
     border-left: 1px solid #E2E8F0;
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 0.5px solid #E2E8F0;
     border-top-right-radius: 7px;
     background-color: #F8FAFC;
 }
@@ -371,7 +429,10 @@ QSpinBox::down-button, QDoubleSpinBox::down-button {
     subcontrol-origin: border;
     subcontrol-position: bottom right;
     width: 26px;
+    border-top: 0.5px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
     border-left: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
     border-bottom-right-radius: 7px;
     background-color: #F8FAFC;
 }

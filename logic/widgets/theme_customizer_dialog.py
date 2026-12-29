@@ -18,6 +18,8 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
+from logic.widgets.smooth_combo import enhance_all_combos
+from logic.widgets.theme_picker import ThemeSwatchPicker
 from models.user import User
 from services.auth_service import AuthService
 from services.branding_service import THEME_PRESETS, branding_service
@@ -31,7 +33,7 @@ class ThemeCustomizerDialog(QDialog):
         self.user = user
         self.auth_service = AuthService()
         self.setWindowTitle(f"Personalize POS — {user.full_name} ({user.role})")
-        self.resize(500, 440)
+        self.resize(580, 560)
 
         profile = branding_service.get_user_profile(user.user_id)
         store = branding_service.get_store_branding()
@@ -59,10 +61,10 @@ class ThemeCustomizerDialog(QDialog):
         self.txt_custom_pos_name = QLineEdit(profile.get("custom_app_name", ""), self)
         self.txt_custom_pos_name.setPlaceholderText(f"Leave blank to use store name ({store['app_name']})")
 
-        self.cmb_preset = QComboBox(self)
-        for pid, preset in THEME_PRESETS.items():
-            self.cmb_preset.addItem(preset.name, pid)
-        self.cmb_preset.addItem("Custom Colors", "custom")
+        self.theme_picker = ThemeSwatchPicker(columns=3, parent=self)
+        self._selected_preset_id = profile.get("preset_id", "midnight_teal")
+        self.theme_picker.set_selected(self._selected_preset_id)
+        self.theme_picker.preset_selected.connect(self._on_swatch_selected)
 
         self.cmb_mode = QComboBox(self)
         self.cmb_mode.addItem("Light Mode", "light")
@@ -74,7 +76,7 @@ class ThemeCustomizerDialog(QDialog):
 
         form.addRow("Your Display Name:", self.txt_display_name)
         form.addRow("POS Header Name:", self.txt_custom_pos_name)
-        form.addRow("Theme Preset:", self.cmb_preset)
+        form.addRow("Theme Presets:", self.theme_picker)
         form.addRow("Surface Mode:", self.cmb_mode)
         form.addRow("Sidebar Color:", self._color_picker_row(self.txt_sidebar))
         form.addRow("Primary Accent:", self._color_picker_row(self.txt_primary))
@@ -85,16 +87,13 @@ class ThemeCustomizerDialog(QDialog):
         self.lbl_preview.setMinimumHeight(40)
         layout.addWidget(self.lbl_preview)
 
-        # Initialize selections
-        preset_idx = self.cmb_preset.findData(profile.get("preset_id", "midnight_teal"))
-        self.cmb_preset.setCurrentIndex(preset_idx if preset_idx >= 0 else self.cmb_preset.count() - 1)
         mode_idx = self.cmb_mode.findData(profile.get("mode", "light"))
         self.cmb_mode.setCurrentIndex(mode_idx if mode_idx >= 0 else 0)
 
-        self.cmb_preset.currentIndexChanged.connect(self._on_preset_changed)
         for edit in (self.txt_sidebar, self.txt_primary, self.txt_secondary):
             edit.textChanged.connect(self._update_preview)
         self._update_preview()
+        enhance_all_combos(self)
 
         btn_row = QHBoxLayout()
         btn_reset = QPushButton("Reset to Store Default", self)
@@ -124,14 +123,11 @@ class ThemeCustomizerDialog(QDialog):
         chosen = QColorDialog.getColor(initial, self, "Select Color")
         if chosen.isValid():
             target_edit.setText(chosen.name().upper())
-            custom_idx = self.cmb_preset.findData("custom")
-            if custom_idx >= 0:
-                self.cmb_preset.blockSignals(True)
-                self.cmb_preset.setCurrentIndex(custom_idx)
-                self.cmb_preset.blockSignals(False)
+            self._selected_preset_id = "custom"
+            self.theme_picker.set_selected("custom")
 
-    def _on_preset_changed(self) -> None:
-        pid = self.cmb_preset.currentData()
+    def _on_swatch_selected(self, pid: str) -> None:
+        self._selected_preset_id = pid
         preset = THEME_PRESETS.get(pid)
         if preset:
             self.txt_sidebar.setText(preset.sidebar_bg)
@@ -176,7 +172,7 @@ class ThemeCustomizerDialog(QDialog):
             {
                 "use_store_default": False,
                 "custom_app_name": self.txt_custom_pos_name.text().strip(),
-                "preset_id": self.cmb_preset.currentData() or "custom",
+                "preset_id": self._selected_preset_id or "custom",
                 "sidebar_bg": self.txt_sidebar.text().strip() or "#111827",
                 "primary": self.txt_primary.text().strip() or "#0D9488",
                 "secondary": self.txt_secondary.text().strip() or "#4F46E5",

@@ -64,13 +64,13 @@ def build_receipt_html(sale: Sale, user_id: int | None = None) -> str:
             </tr>
         </table>
 
-        <table width="100%" cellspacing="0" cellpadding="5" style="border-collapse:collapse; font-size:9.5pt; margin-bottom:10pt;">
+        <table width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse; font-size:9.5pt; margin-bottom:10pt;">
             <thead>
                 <tr style="background-color:{tokens.primary}; color:#FFFFFF;">
-                    <th style="padding:6pt 6pt; text-align:left; font-size:9.5pt;">Product</th>
-                    <th style="padding:6pt 6pt; text-align:center; font-size:9.5pt;">Qty</th>
-                    <th style="padding:6pt 6pt; text-align:right; font-size:9.5pt;">Unit Price</th>
-                    <th style="padding:6pt 6pt; text-align:right; font-size:9.5pt;">Total</th>
+                    <th style="padding:7pt 8pt; text-align:left; font-size:9.5pt;">Product</th>
+                    <th style="padding:7pt 8pt; text-align:center; font-size:9.5pt;">Qty</th>
+                    <th style="padding:7pt 8pt; text-align:right; font-size:9.5pt;">Unit Price</th>
+                    <th style="padding:7pt 8pt; text-align:right; font-size:9.5pt;">Total</th>
                 </tr>
             </thead>
             <tbody>

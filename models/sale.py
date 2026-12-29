@@ -16,6 +16,7 @@ class CartItem:
     unit_cost: Decimal
     available_stock: int
     quantity: int = 1
+    image: str = ""
 
     @property
     def line_total(self) -> Decimal:

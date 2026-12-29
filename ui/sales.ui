@@ -14,7 +14,7 @@
       <layout class="QVBoxLayout" name="titleCol">
        <property name="spacing"><number>2</number></property>
        <item><widget class="QLabel" name="lblPageTitle"><property name="text"><string>Point of Sale (POS)</string></property></widget></item>
-       <item><widget class="QLabel" name="lblPageSub"><property name="text"><string>Scan barcode or click products to build cart, apply discounts, and complete atomic checkout.</string></property></widget></item>
+       <item><widget class="QLabel" name="lblPageSub"><property name="text"><string>Click any product card (+1 left-click, −1 right-click) or scan a barcode to check out.</string></property></widget></item>
       </layout>
      </item>
      <item><spacer name="spH"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
@@ -25,7 +25,7 @@
    <item>
     <layout class="QHBoxLayout" name="posBodyRow">
      <property name="spacing"><number>16</number></property>
-     <item stretch="6">
+     <item stretch="7">
       <widget class="QFrame" name="catalogCard">
        <layout class="QVBoxLayout" name="catalogLayout">
         <property name="spacing"><number>10</number></property>
@@ -35,17 +35,65 @@
         <property name="bottomMargin"><number>14</number></property>
         <item>
          <layout class="QHBoxLayout" name="scanRow">
+          <property name="spacing"><number>8</number></property>
           <item><widget class="QLineEdit" name="txtBarcodeSearch"><property name="placeholderText"><string>Scan barcode or search product name (press Enter to add)...</string></property></widget></item>
-          <item><widget class="QComboBox" name="cmbPosCategory"><property name="minimumSize"><size><width>155</width><height>0</height></size></property></widget></item>
           <item><widget class="QPushButton" name="btnAddBarcode"><property name="text"><string>Add</string></property></widget></item>
+          <item><widget class="QPushButton" name="btnToggleView"><property name="text"><string>List View</string></property></widget></item>
          </layout>
         </item>
         <item>
-         <widget class="QTableWidget" name="tblCatalog">
-          <property name="alternatingRowColors"><bool>true</bool></property>
-          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
-          <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
-          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <widget class="QWidget" name="categoryChipsBar">
+          <layout class="QHBoxLayout" name="categoryChipsLayout">
+           <property name="spacing"><number>6</number></property>
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>2</number></property>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QStackedWidget" name="catalogViewStack">
+          <widget class="QWidget" name="gridPage">
+           <layout class="QVBoxLayout" name="gridPageLayout">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QScrollArea" name="productGridScroll">
+              <property name="widgetResizable"><bool>true</bool></property>
+              <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+              <widget class="QWidget" name="productGridContent">
+               <layout class="QGridLayout" name="productGridLayout">
+                <property name="horizontalSpacing"><number>12</number></property>
+                <property name="verticalSpacing"><number>12</number></property>
+                <property name="leftMargin"><number>2</number></property>
+                <property name="topMargin"><number>4</number></property>
+                <property name="rightMargin"><number>6</number></property>
+                <property name="bottomMargin"><number>8</number></property>
+               </layout>
+              </widget>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tablePage">
+           <layout class="QVBoxLayout" name="tablePageLayout">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QTableWidget" name="tblCatalog">
+              <property name="alternatingRowColors"><bool>true</bool></property>
+              <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+              <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+              <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
          </widget>
         </item>
        </layout>
@@ -53,7 +101,7 @@
      </item>
      <item stretch="5">
       <widget class="QFrame" name="cartCard">
-       <property name="minimumSize"><size><width>430</width><height>0</height></size></property>
+       <property name="minimumSize"><size><width>420</width><height>0</height></size></property>
        <layout class="QVBoxLayout" name="cartLayout">
         <property name="spacing"><number>10</number></property>
         <property name="leftMargin"><number>16</number></property>

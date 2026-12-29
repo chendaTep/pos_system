@@ -208,49 +208,49 @@ INSERT INTO customers (customer_name, phone, address) VALUES
 -- 35 Products across 5 categories (includes exam checkout example items: Milk, Coffee, Bread, Water)
 INSERT INTO products (barcode, product_name, category_id, supplier_id, cost_price, selling_price, stock_qty, image) VALUES
 -- Groceries (8 items)
-('8850001001', 'Milk',                     1, 1, 1.00, 1.50, 48, ''),
-('8850001002', 'Bread',                    1, 1, 0.80, 1.25, 36, ''),
-('8850001003', 'Jasmine Rice 5kg',         1, 1, 4.80, 6.50, 24, ''),
-('8850001004', 'Farm Fresh Eggs (10pc)',   1, 1, 1.50, 2.20, 30, ''),
-('8850001005', 'Vegetable Cooking Oil 1L', 1, 1, 1.85, 2.60, 19, ''),
-('8850001006', 'Instant Noodles Pack',     1, 3, 0.30, 0.55, 85, ''),
-('8850001007', 'Canned Sardines Tomato',   1, 1, 0.75, 1.20,  7, ''),
-('8850001008', 'Refined White Sugar 1kg',  1, 1, 0.90, 1.40, 28, ''),
+('8850001001', 'Milk',                     1, 1, 1.00, 1.50, 48, 'resources/images/products/8850001001.png'),
+('8850001002', 'Bread',                    1, 1, 0.80, 1.25, 36, 'resources/images/products/8850001002.png'),
+('8850001003', 'Jasmine Rice 5kg',         1, 1, 4.80, 6.50, 24, 'resources/images/products/8850001003.png'),
+('8850001004', 'Farm Fresh Eggs (10pc)',   1, 1, 1.50, 2.20, 30, 'resources/images/products/8850001004.png'),
+('8850001005', 'Vegetable Cooking Oil 1L', 1, 1, 1.85, 2.60, 19, 'resources/images/products/8850001005.png'),
+('8850001006', 'Instant Noodles Pack',     1, 3, 0.30, 0.55, 85, 'resources/images/products/8850001006.png'),
+('8850001007', 'Canned Sardines Tomato',   1, 1, 0.75, 1.20,  7, 'resources/images/products/8850001007.png'),
+('8850001008', 'Refined White Sugar 1kg',  1, 1, 0.90, 1.40, 28, 'resources/images/products/8850001008.png'),
 
 -- Beverages (8 items)
-('8850002001', 'Coffee',                   2, 2, 1.60, 2.50, 42, ''),
-('8850002002', 'Water',                    2, 2, 0.25, 0.50, 120, ''),
-('8850002003', 'Iced Green Tea 500ml',     2, 2, 0.55, 0.95, 54, ''),
-('8850002004', 'Orange Juice 1L',          2, 2, 1.45, 2.25, 22, ''),
-('8850002005', 'Sparkling Cola 330ml',     2, 2, 0.40, 0.75, 65, ''),
-('8850002006', 'Energy Drink Can 250ml',   2, 2, 0.65, 1.10,  6, ''),
-('8850002007', 'Soy Milk Original 250ml',  2, 2, 0.45, 0.80, 38, ''),
-('8850002008', 'Lemon Iced Tea 500ml',     2, 2, 0.50, 0.90, 40, ''),
+('8850002001', 'Coffee',                   2, 2, 1.60, 2.50, 42, 'resources/images/products/8850002001.png'),
+('8850002002', 'Water',                    2, 2, 0.25, 0.50, 120, 'resources/images/products/8850002002.png'),
+('8850002003', 'Iced Green Tea 500ml',     2, 2, 0.55, 0.95, 54, 'resources/images/products/8850002003.png'),
+('8850002004', 'Orange Juice 1L',          2, 2, 1.45, 2.25, 22, 'resources/images/products/8850002004.png'),
+('8850002005', 'Sparkling Cola 330ml',     2, 2, 0.40, 0.75, 65, 'resources/images/products/8850002005.png'),
+('8850002006', 'Energy Drink Can 250ml',   2, 2, 0.65, 1.10,  6, 'resources/images/products/8850002006.png'),
+('8850002007', 'Soy Milk Original 250ml',  2, 2, 0.45, 0.80, 38, 'resources/images/products/8850002007.png'),
+('8850002008', 'Lemon Iced Tea 500ml',     2, 2, 0.50, 0.90, 40, 'resources/images/products/8850002008.png'),
 
 -- Snacks (7 items)
-('8850003001', 'Sea Salt Potato Chips',    3, 3, 0.95, 1.50, 34, ''),
-('8850003002', 'Dark Chocolate Bar 90g',   3, 3, 1.20, 2.00, 26, ''),
-('8850003003', 'Butter Cookies Tin',       3, 3, 2.10, 3.40, 15, ''),
-('8850003004', 'Roasted Peanuts 150g',     3, 3, 0.85, 1.45,  8, ''),
-('8850003005', 'Cheese Crackers Pack',     3, 3, 0.70, 1.20, 41, ''),
-('8850003006', 'Crispy Seaweed Snack',     3, 3, 0.60, 1.00, 45, ''),
-('8850003007', 'Strawberry Wafer Rolls',   3, 3, 0.80, 1.35,  5, ''),
+('8850003001', 'Sea Salt Potato Chips',    3, 3, 0.95, 1.50, 34, 'resources/images/products/8850003001.png'),
+('8850003002', 'Dark Chocolate Bar 90g',   3, 3, 1.20, 2.00, 26, 'resources/images/products/8850003002.png'),
+('8850003003', 'Butter Cookies Tin',       3, 3, 2.10, 3.40, 15, 'resources/images/products/8850003003.png'),
+('8850003004', 'Roasted Peanuts 150g',     3, 3, 0.85, 1.45,  8, 'resources/images/products/8850003004.png'),
+('8850003005', 'Cheese Crackers Pack',     3, 3, 0.70, 1.20, 41, 'resources/images/products/8850003005.png'),
+('8850003006', 'Crispy Seaweed Snack',     3, 3, 0.60, 1.00, 45, 'resources/images/products/8850003006.png'),
+('8850003007', 'Strawberry Wafer Rolls',   3, 3, 0.80, 1.35,  5, 'resources/images/products/8850003007.png'),
 
 -- Personal Care (6 items)
-('8850004001', 'Herbal Shampoo 400ml',     4, 4, 2.80, 4.50, 20, ''),
-('8850004002', 'Mint Toothpaste 150g',     4, 4, 1.15, 1.90, 32, ''),
-('8850004003', 'Moisturizing Body Wash',   4, 4, 2.60, 4.20, 18, ''),
-('8850004004', 'Antibacterial Hand Soap',  4, 4, 1.10, 1.85,  9, ''),
-('8850004005', 'Soft Bristle Toothbrush',  4, 4, 0.65, 1.25, 29, ''),
-('8850004006', 'Alcohol Hand Sanitizer',   4, 4, 1.20, 2.10, 25, ''),
+('8850004001', 'Herbal Shampoo 400ml',     4, 4, 2.80, 4.50, 20, 'resources/images/products/8850004001.png'),
+('8850004002', 'Mint Toothpaste 150g',     4, 4, 1.15, 1.90, 32, 'resources/images/products/8850004002.png'),
+('8850004003', 'Moisturizing Body Wash',   4, 4, 2.60, 4.20, 18, 'resources/images/products/8850004003.png'),
+('8850004004', 'Antibacterial Hand Soap',  4, 4, 1.10, 1.85,  9, 'resources/images/products/8850004004.png'),
+('8850004005', 'Soft Bristle Toothbrush',  4, 4, 0.65, 1.25, 29, 'resources/images/products/8850004005.png'),
+('8850004006', 'Alcohol Hand Sanitizer',   4, 4, 1.20, 2.10, 25, 'resources/images/products/8850004006.png'),
 
 -- Household (6 items)
-('8850005001', 'Dishwashing Liquid 750ml', 5, 5, 1.40, 2.30, 27, ''),
-('8850005002', 'Laundry Detergent 2kg',    5, 5, 3.60, 5.50, 16, ''),
-('8850005003', 'Facial Tissue Box (3pk)',  5, 5, 1.70, 2.75, 23, ''),
-('8850005004', 'Kitchen Paper Towels',     5, 5, 1.30, 2.20,  4, ''),
-('8850005005', 'Heavy-Duty Trash Bags',    5, 5, 1.25, 2.10, 31, ''),
-('8850005006', 'Multi-Surface Floor Clean',5, 5, 2.00, 3.25, 14, '');
+('8850005001', 'Dishwashing Liquid 750ml', 5, 5, 1.40, 2.30, 27, 'resources/images/products/8850005001.png'),
+('8850005002', 'Laundry Detergent 2kg',    5, 5, 3.60, 5.50, 16, 'resources/images/products/8850005002.png'),
+('8850005003', 'Facial Tissue Box (3pk)',  5, 5, 1.70, 2.75, 23, 'resources/images/products/8850005003.png'),
+('8850005004', 'Kitchen Paper Towels',     5, 5, 1.30, 2.20,  4, 'resources/images/products/8850005004.png'),
+('8850005005', 'Heavy-Duty Trash Bags',    5, 5, 1.25, 2.10, 31, 'resources/images/products/8850005005.png'),
+('8850005006', 'Multi-Surface Floor Clean',5, 5, 2.00, 3.25, 14, 'resources/images/products/8850005006.png');
 
 -- Initial stock-in records for auditability
 INSERT INTO stock_transactions (product_id, user_id, transaction_type, quantity, transaction_date, reference)

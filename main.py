@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import traceback
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from config.database import db
@@ -46,6 +47,9 @@ def _ensure_database_connection() -> bool:
 
 def main() -> int:
     app = QApplication(sys.argv)
+    # Disable legacy native Windows combo/menu roll-out animation so custom popups open cleanly
+    app.setEffectEnabled(Qt.UIEffect.UI_AnimateCombo, False)
+    app.setEffectEnabled(Qt.UIEffect.UI_AnimateMenu, False)
     app.setApplicationName(branding_service.get_effective_app_name())
     app.setStyleSheet(branding_service.build_stylesheet())
     _install_exception_hook()

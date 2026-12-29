@@ -21,6 +21,7 @@ from logic.sales_logic import SalesPage
 from logic.settings_logic import SettingsPage
 from logic.supplier_logic import SuppliersPage
 from logic.user_logic import UsersPage
+from logic.widgets.smooth_combo import enhance_all_combos
 from logic.widgets.theme_customizer_dialog import ThemeCustomizerDialog
 from models.user import User
 from services.branding_service import branding_service
@@ -64,6 +65,7 @@ class MainWindow(QMainWindow):
 
         self._setup_icons()
         self._setup_pages()
+        enhance_all_combos(self)
         self._apply_role_navigation()
         self._setup_user_menu()
         self._connect_signals()
@@ -135,12 +137,12 @@ class MainWindow(QMainWindow):
     def _setup_user_menu(self) -> None:
         menu = QMenu(self)
         menu.setObjectName("userDropdownMenu")
-        act_customize = QAction("Personalize My Theme & Name...", self)
+        act_customize = QAction("Personalize My Theme && Name...", self)
         act_customize.triggered.connect(self._open_theme_customizer)
         menu.addAction(act_customize)
 
         if self.user.is_admin:
-            act_brand = QAction("Open Brand Studio & Settings", self)
+            act_brand = QAction("Open Brand Studio && Settings", self)
             act_brand.triggered.connect(lambda: self.navigate_to("settings"))
             menu.addAction(act_brand)
 

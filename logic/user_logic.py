@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from config.settings import UI_DIR
+from logic.widgets.smooth_combo import enhance_all_combos
 from models.user import User
 from services.auth_service import AuthService
 
@@ -72,6 +73,7 @@ class UserDialog(QDialog):
         row.addWidget(btn_cancel)
         row.addWidget(btn_save)
         layout.addLayout(row)
+        enhance_all_combos(self)
 
     def _validate(self) -> None:
         if not self.txt_username.text().strip():

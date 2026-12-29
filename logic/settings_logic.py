@@ -10,6 +10,8 @@ from PyQt6.QtWidgets import QColorDialog, QFileDialog, QMessageBox, QWidget
 
 from config.database import db
 from config.settings import DatabaseConfig, UI_DIR, load_db_config, save_db_config
+from logic.widgets.smooth_combo import enhance_all_combos
+from logic.widgets.theme_picker import ThemeSwatchPicker
 from models.user import User
 from services.branding_service import THEME_PRESETS, branding_service
 
@@ -23,6 +25,7 @@ class SettingsPage(QWidget):
         self._style_widgets()
         self._populate_presets()
         self._connect_signals()
+        enhance_all_combos(self)
 
     def _style_widgets(self) -> None:
         self.lblPageTitle.setProperty("role", "pageHeading")
@@ -41,10 +44,17 @@ class SettingsPage(QWidget):
         self.btnTestDb.setProperty("variant", "outlinePrimary")
 
     def _populate_presets(self) -> None:
+        # Keep cmbPreset hidden for .ui compatibility and show visual clickable Swatch Cards instead
         self.cmbPreset.clear()
         for pid, preset in THEME_PRESETS.items():
             self.cmbPreset.addItem(preset.name, pid)
         self.cmbPreset.addItem("Custom Colors", "custom")
+        self.cmbPreset.setVisible(False)
+        self.tl1.setText("Theme Presets")
+
+        self.theme_picker = ThemeSwatchPicker(columns=3, parent=self)
+        self.theme_picker.preset_selected.connect(self._on_swatch_selected)
+        self.themeForm.replaceWidget(self.cmbPreset, self.theme_picker)
 
     def _connect_signals(self) -> None:
         self.btnBrowseLogo.clicked.connect(self._browse_logo)
@@ -99,12 +109,21 @@ class SettingsPage(QWidget):
         idx = self.cmbPreset.findData(t.get("preset_id", "midnight_teal"))
         self.cmbPreset.setCurrentIndex(idx if idx >= 0 else self.cmbPreset.count() - 1)
         self.cmbPreset.blockSignals(False)
+        self.theme_picker.set_selected(t.get("preset_id", "midnight_teal"))
 
         self.cmbMode.setCurrentIndex(1 if t.get("mode") == "dark" else 0)
         self.txtSidebarColor.setText(t.get("sidebar_bg", "#111827"))
         self.txtPrimaryColor.setText(t.get("primary", "#0D9488"))
         self.txtSecondaryColor.setText(t.get("secondary", "#4F46E5"))
         self._update_preview_strip()
+
+    def _on_swatch_selected(self, pid: str) -> None:
+        idx = self.cmbPreset.findData(pid)
+        if idx >= 0:
+            self.cmbPreset.blockSignals(True)
+            self.cmbPreset.setCurrentIndex(idx)
+            self.cmbPreset.blockSignals(False)
+        self._on_preset_selected()
 
     def _on_preset_selected(self) -> None:
         pid = self.cmbPreset.currentData()
@@ -125,6 +144,7 @@ class SettingsPage(QWidget):
                 self.cmbPreset.blockSignals(True)
                 self.cmbPreset.setCurrentIndex(custom_idx)
                 self.cmbPreset.blockSignals(False)
+            self.theme_picker.set_selected("custom")
 
     def _update_preview_strip(self) -> None:
         sb = self.txtSidebarColor.text().strip() or "#111827"

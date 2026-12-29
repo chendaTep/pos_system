@@ -19,6 +19,8 @@ from PyQt6.QtWidgets import (
 )
 
 from config.settings import BASE_DIR, UI_DIR
+from logic.widgets.product_card import clear_product_image_cache, get_product_pixmap
+from logic.widgets.smooth_combo import enhance_all_combos
 from models.product import Product
 from models.user import User
 from services.branding_service import branding_service
@@ -66,6 +68,7 @@ class ProductDialog(QDialog):
         self.btnBrowseImage.clicked.connect(self._browse_image)
         self.btnCancel.clicked.connect(self.reject)
         self.btnSave.clicked.connect(self._validate_and_accept)
+        enhance_all_combos(self)
 
     def _browse_image(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -134,20 +137,22 @@ class ProductsPage(QWidget):
         self._style_widgets()
         self._apply_permissions()
 
-        self.tblProducts.setColumnCount(8)
+        self.tblProducts.setColumnCount(9)
         self.tblProducts.setHorizontalHeaderLabels(
-            ["ID", "Barcode", "Product Name", "Category", "Supplier", "Cost Price", "Selling Price", "Stock"]
+            ["Photo", "ID", "Barcode", "Product Name", "Category", "Supplier", "Cost Price", "Selling Price", "Stock"]
         )
         hdr = self.tblProducts.horizontalHeader()
-        hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        self.tblProducts.setColumnWidth(0, 62)
         hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        hdr.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        hdr.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
         hdr.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
-        hdr.setSectionResizeMode(7, QHeaderView.ResizeMode.Fixed)
-        self.tblProducts.setColumnWidth(7, 84)
+        hdr.setSectionResizeMode(7, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(8, QHeaderView.ResizeMode.Fixed)
+        self.tblProducts.setColumnWidth(8, 84)
         self.tblProducts.verticalHeader().setVisible(False)
 
         self.txtSearch.textChanged.connect(self.load_products)
@@ -214,21 +219,26 @@ class ProductsPage(QWidget):
         self.tblProducts.setRowCount(0)
         self.tblProducts.setRowCount(len(self._products))
         for r, p in enumerate(self._products):
+            thumb = QLabel()
+            thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            thumb.setPixmap(get_product_pixmap(p.image, 44, 44, radius=8, fallback_name=p.product_name))
+            self.tblProducts.setCellWidget(r, 0, thumb)
+
             id_item = QTableWidgetItem(str(p.product_id))
             id_item.setData(Qt.ItemDataRole.UserRole, p.product_id)
-            self.tblProducts.setItem(r, 0, id_item)
-            self.tblProducts.setItem(r, 1, QTableWidgetItem(p.barcode))
-            self.tblProducts.setItem(r, 2, QTableWidgetItem(p.product_name))
-            self.tblProducts.setItem(r, 3, QTableWidgetItem(p.category_name))
-            self.tblProducts.setItem(r, 4, QTableWidgetItem(p.supplier_name))
+            self.tblProducts.setItem(r, 1, id_item)
+            self.tblProducts.setItem(r, 2, QTableWidgetItem(p.barcode))
+            self.tblProducts.setItem(r, 3, QTableWidgetItem(p.product_name))
+            self.tblProducts.setItem(r, 4, QTableWidgetItem(p.category_name))
+            self.tblProducts.setItem(r, 5, QTableWidgetItem(p.supplier_name))
 
             c_item = QTableWidgetItem(f"{currency}{p.cost_price:.2f}")
             c_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            self.tblProducts.setItem(r, 5, c_item)
+            self.tblProducts.setItem(r, 6, c_item)
 
             s_item = QTableWidgetItem(f"{currency}{p.selling_price:.2f}")
             s_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            self.tblProducts.setItem(r, 6, s_item)
+            self.tblProducts.setItem(r, 7, s_item)
 
             pill = QLabel(str(p.stock_qty))
             pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -238,8 +248,8 @@ class ProductsPage(QWidget):
                 pill.setProperty("role", "pillWarning")
             else:
                 pill.setProperty("role", "pillSuccess")
-            self.tblProducts.setCellWidget(r, 7, pill)
-            self.tblProducts.setRowHeight(r, 36)
+            self.tblProducts.setCellWidget(r, 8, pill)
+            self.tblProducts.setRowHeight(r, 54)
 
     def _selected_product(self) -> Product | None:
         row = self.tblProducts.currentRow()
@@ -258,6 +268,7 @@ class ProductsPage(QWidget):
             vals = dlg.get_values()
             try:
                 self.product_service.create_product(self.user, **vals)
+                clear_product_image_cache()
                 self.load_products()
             except (DuplicateBarcodeError, ValueError) as exc:
                 QMessageBox.warning(self, "Cannot Save Product", str(exc))
@@ -276,6 +287,7 @@ class ProductsPage(QWidget):
             vals = dlg.get_values()
             try:
                 self.product_service.update_product(self.user, prod.product_id, **vals)
+                clear_product_image_cache()
                 self.load_products()
             except (DuplicateBarcodeError, ValueError) as exc:
                 QMessageBox.warning(self, "Cannot Update Product", str(exc))

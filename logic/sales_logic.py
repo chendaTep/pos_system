@@ -1,4 +1,4 @@
-"""Point of Sale (POS) terminal controller with barcode scan, cart, checkout & receipts."""
+"""Point of Sale (POS) terminal controller with visual Product Card Grid, barcode scan, cart & receipts."""
 
 from __future__ import annotations
 
@@ -6,9 +6,11 @@ from decimal import Decimal
 from typing import Any
 
 from PyQt6 import uic
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import (
     QDialog,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -22,6 +24,7 @@ from PyQt6.QtWidgets import (
 
 from config.settings import UI_DIR
 from logic.customer_logic import CustomerDialog
+from logic.widgets.product_card import ProductCardWidget, get_product_pixmap
 from logic.widgets.receipt_dialog import ReceiptDialog
 from models.product import Product
 from models.sale import CartItem
@@ -113,6 +116,10 @@ class SalesPage(QWidget):
 
         self._catalog: list[Product] = []
         self._cart: dict[int, CartItem] = {}
+        self._card_widgets: dict[int, ProductCardWidget] = {}
+        self._category_chips: dict[int, QPushButton] = {}
+        self._selected_category_id: int = 0
+        self._last_grid_cols: int = 3
 
         self._style_widgets()
         self._setup_tables()
@@ -124,6 +131,7 @@ class SalesPage(QWidget):
         self.catalogCard.setProperty("card", True)
         self.cartCard.setProperty("card", True)
         self.btnAddBarcode.setProperty("variant", "primary")
+        self.btnToggleView.setProperty("variant", "outlinePrimary")
         self.btnCompleteSale.setProperty("variant", "primary")
         self.btnQuickCustomer.setProperty("variant", "outlinePrimary")
         self.btnRecentInvoices.setProperty("variant", "secondary")
@@ -141,18 +149,20 @@ class SalesPage(QWidget):
         )
 
     def _setup_tables(self) -> None:
-        self.tblCatalog.setColumnCount(6)
+        self.tblCatalog.setColumnCount(7)
         self.tblCatalog.setHorizontalHeaderLabels(
-            ["Barcode", "Product", "Category", "Price", "Stock", "Add"]
+            ["Photo", "Barcode", "Product", "Category", "Price", "Stock", "Add"]
         )
         ch = self.tblCatalog.horizontalHeader()
-        ch.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        ch.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        ch.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        ch.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        self.tblCatalog.setColumnWidth(0, 56)
+        ch.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        ch.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         ch.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         ch.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
-        ch.setSectionResizeMode(5, QHeaderView.ResizeMode.Fixed)
-        self.tblCatalog.setColumnWidth(5, 88)
+        ch.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
+        ch.setSectionResizeMode(6, QHeaderView.ResizeMode.Fixed)
+        self.tblCatalog.setColumnWidth(6, 84)
         self.tblCatalog.verticalHeader().setVisible(False)
 
         self.tblCart.setColumnCount(5)
@@ -170,8 +180,8 @@ class SalesPage(QWidget):
     def _connect_signals(self) -> None:
         self.txtBarcodeSearch.textChanged.connect(self._load_catalog)
         self.txtBarcodeSearch.returnPressed.connect(self._add_by_barcode_or_top)
-        self.cmbPosCategory.currentIndexChanged.connect(self._load_catalog)
         self.btnAddBarcode.clicked.connect(self._add_by_barcode_or_top)
+        self.btnToggleView.clicked.connect(self._toggle_catalog_view)
         self.tblCatalog.cellDoubleClicked.connect(self._on_catalog_double_click)
 
         self.btnQuickCustomer.clicked.connect(self._quick_add_customer)
@@ -190,20 +200,64 @@ class SalesPage(QWidget):
 
         self.btnCompleteSale.clicked.connect(self._complete_sale)
 
-    def refresh_data(self) -> None:
-        # Load categories
-        cur_cat = self.cmbPosCategory.currentData()
-        self.cmbPosCategory.blockSignals(True)
-        self.cmbPosCategory.clear()
-        self.cmbPosCategory.addItem("All Categories", 0)
+    def resizeEvent(self, event: Any) -> None:
+        super().resizeEvent(event)
+        new_cols = self._compute_grid_columns()
+        if new_cols != self._last_grid_cols and self._catalog:
+            self._last_grid_cols = new_cols
+            self._render_product_grid()
+
+    def _compute_grid_columns(self) -> int:
+        avail = max(self.productGridScroll.viewport().width(), self.catalogCard.width() - 36, 540)
+        return max(3, min(5, avail // 174))
+
+    def _toggle_catalog_view(self) -> None:
+        is_grid = self.catalogViewStack.currentIndex() == 0
+        if is_grid:
+            self.catalogViewStack.setCurrentIndex(1)
+            self.btnToggleView.setText("Grid View")
+            self._render_catalog_table()
+        else:
+            self.catalogViewStack.setCurrentIndex(0)
+            self.btnToggleView.setText("List View")
+            self._render_product_grid()
+
+    def _build_category_chips(self) -> None:
+        while self.categoryChipsLayout.count():
+            item = self.categoryChipsLayout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        self._category_chips.clear()
+
+        entries: list[tuple[int, str]] = [(0, "All")]
         try:
             for c in self.category_service.list_categories():
-                self.cmbPosCategory.addItem(c.category_name, c.category_id)
+                entries.append((c.category_id, c.category_name))
         except Exception as exc:
             QMessageBox.critical(self, "Load Error", str(exc))
-        idx = self.cmbPosCategory.findData(cur_cat)
-        self.cmbPosCategory.setCurrentIndex(idx if idx >= 0 else 0)
-        self.cmbPosCategory.blockSignals(False)
+
+        if self._selected_category_id not in {cid for cid, _ in entries}:
+            self._selected_category_id = 0
+
+        for cid, label in entries:
+            btn = QPushButton(label, self.categoryChipsBar)
+            btn.setCheckable(True)
+            btn.setChecked(cid == self._selected_category_id)
+            btn.setProperty("categoryChip", True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.clicked.connect(lambda _c, cat_id=cid: self._select_category(cat_id))
+            self.categoryChipsLayout.addWidget(btn)
+            self._category_chips[cid] = btn
+        self.categoryChipsLayout.addStretch()
+
+    def _select_category(self, category_id: int) -> None:
+        self._selected_category_id = category_id
+        for cid, btn in self._category_chips.items():
+            btn.setChecked(cid == category_id)
+        self._load_catalog()
+
+    def refresh_data(self) -> None:
+        self._build_category_chips()
 
         # Load customers (defaulting to Walk-in Customer)
         cur_cust = self.cmbCustomer.currentData()
@@ -211,7 +265,11 @@ class SalesPage(QWidget):
         try:
             customers = self.customer_service.list_customers()
             for cust in customers:
-                label = f"{cust.customer_name} ({cust.phone})" if cust.phone and cust.phone != "N/A" else cust.customer_name
+                label = (
+                    f"{cust.customer_name} ({cust.phone})"
+                    if cust.phone and cust.phone != "N/A"
+                    else cust.customer_name
+                )
                 self.cmbCustomer.addItem(label, cust.customer_id)
             if cur_cust:
                 ci = self.cmbCustomer.findData(cur_cust)
@@ -224,40 +282,101 @@ class SalesPage(QWidget):
         self._render_cart()
 
     def _load_catalog(self) -> None:
-        currency = branding_service.get_store_branding().get("currency_symbol", "$")
-        cat_id = self.cmbPosCategory.currentData()
         try:
             self._catalog = self.product_service.list_products(
                 search=self.txtBarcodeSearch.text(),
-                category_id=cat_id if cat_id else None,
+                category_id=self._selected_category_id if self._selected_category_id else None,
             )
         except Exception as exc:
             QMessageBox.critical(self, "Catalog Error", str(exc))
             return
 
+        if self.catalogViewStack.currentIndex() == 0:
+            self._render_product_grid()
+        else:
+            self._render_catalog_table()
+
+    def _render_product_grid(self) -> None:
+        while self.productGridLayout.count():
+            item = self.productGridLayout.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
+        self._card_widgets.clear()
+
+        store = branding_service.get_store_branding()
+        currency = store.get("currency_symbol", "$")
+        threshold = int(store.get("low_stock_threshold", 10))
+        cols = self._compute_grid_columns()
+        self._last_grid_cols = cols
+
+        if not self._catalog:
+            empty = QLabel("No matching products found.", self.productGridContent)
+            empty.setProperty("role", "pageSubtitle")
+            empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            empty.setMinimumHeight(140)
+            self.productGridLayout.addWidget(empty, 0, 0, 1, cols)
+            return
+
+        for idx, p in enumerate(self._catalog):
+            in_qty = self._cart[p.product_id].quantity if p.product_id in self._cart else 0
+            card = ProductCardWidget(
+                product=p,
+                in_cart_qty=in_qty,
+                currency=currency,
+                low_stock_threshold=threshold,
+                user_id=self.user.user_id,
+                parent=self.productGridContent,
+            )
+            card.add_requested.connect(self._add_to_cart)
+            card.remove_requested.connect(lambda prod: self._adjust_qty(prod.product_id, -1))
+            r, c = divmod(idx, cols)
+            self.productGridLayout.addWidget(card, r, c, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+            self._card_widgets[p.product_id] = card
+
+        # Keep cards anchored neatly at top-left
+        rows_used = (len(self._catalog) + cols - 1) // cols
+        self.productGridLayout.setRowStretch(rows_used, 1)
+        self.productGridLayout.setColumnStretch(cols, 1)
+
+    def _render_catalog_table(self) -> None:
+        currency = branding_service.get_store_branding().get("currency_symbol", "$")
         self.tblCatalog.clearContents()
         self.tblCatalog.setRowCount(0)
         self.tblCatalog.setRowCount(len(self._catalog))
         for r, p in enumerate(self._catalog):
-            self.tblCatalog.setItem(r, 0, QTableWidgetItem(p.barcode))
-            self.tblCatalog.setItem(r, 1, QTableWidgetItem(p.product_name))
-            self.tblCatalog.setItem(r, 2, QTableWidgetItem(p.category_name))
+            thumb = QLabel()
+            thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            thumb.setPixmap(get_product_pixmap(p.image, 38, 38, radius=7, fallback_name=p.product_name))
+            self.tblCatalog.setCellWidget(r, 0, thumb)
+
+            self.tblCatalog.setItem(r, 1, QTableWidgetItem(p.barcode))
+            self.tblCatalog.setItem(r, 2, QTableWidgetItem(p.product_name))
+            self.tblCatalog.setItem(r, 3, QTableWidgetItem(p.category_name))
 
             pr = QTableWidgetItem(f"{currency}{p.selling_price:.2f}")
             pr.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            self.tblCatalog.setItem(r, 3, pr)
+            self.tblCatalog.setItem(r, 4, pr)
 
             st = QTableWidgetItem(str(p.stock_qty))
             st.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.tblCatalog.setItem(r, 4, st)
+            self.tblCatalog.setItem(r, 5, st)
 
             btn_add = QPushButton("+ Add")
             btn_add.setProperty("variant", "primary")
             btn_add.setStyleSheet("padding: 4px 10px; font-size: 12px;")
             btn_add.setEnabled(p.stock_qty > 0)
             btn_add.clicked.connect(lambda _checked, prod=p: self._add_to_cart(prod))
-            self.tblCatalog.setCellWidget(r, 5, btn_add)
-            self.tblCatalog.setRowHeight(r, 38)
+            self.tblCatalog.setCellWidget(r, 6, btn_add)
+            self.tblCatalog.setRowHeight(r, 48)
+
+    def _sync_card_badges(self) -> None:
+        """Update floating xN badges on product cards instantly without rebuilding the grid."""
+        for pid, card in self._card_widgets.items():
+            qty = self._cart[pid].quantity if pid in self._cart else 0
+            card.set_cart_qty(qty)
 
     def _on_catalog_double_click(self, row: int, _col: int) -> None:
         if 0 <= row < len(self._catalog):
@@ -308,8 +427,10 @@ class SalesPage(QWidget):
                 unit_cost=product.cost_price,
                 available_stock=product.stock_qty,
                 quantity=1,
+                image=product.image,
             )
         self._render_cart()
+        self._sync_card_badges()
 
     def _adjust_qty(self, product_id: int, delta: int) -> None:
         item = self._cart.get(product_id)
@@ -328,45 +449,111 @@ class SalesPage(QWidget):
         else:
             item.quantity = new_qty
         self._render_cart()
+        self._sync_card_badges()
 
     def _remove_item(self, product_id: int) -> None:
         self._cart.pop(product_id, None)
         self._render_cart()
+        self._sync_card_badges()
 
     def _clear_cart(self) -> None:
         self._cart.clear()
         self.spnDiscount.setValue(0.0)
         self.spnPaidAmount.setValue(0.0)
         self._render_cart()
+        self._sync_card_badges()
+
+    @staticmethod
+    def _svg_icon(svg_markup: str) -> QIcon:
+        pix = QPixmap()
+        pix.loadFromData(svg_markup.encode("utf-8"), "SVG")
+        return QIcon(pix)
 
     def _render_cart(self) -> None:
         currency = branding_service.get_store_branding().get("currency_symbol", "$")
+        tokens = branding_service.get_effective_tokens(self.user.user_id)
+
+        minus_icon = self._svg_icon(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">'
+            f'<path d="M3 7h8" stroke="{tokens.text_primary}" stroke-width="2" stroke-linecap="round"/></svg>'
+        )
+        plus_icon = self._svg_icon(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">'
+            f'<path d="M7 3v8M3 7h8" stroke="{tokens.primary}" stroke-width="2" stroke-linecap="round"/></svg>'
+        )
+        remove_icon = self._svg_icon(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">'
+            '<path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>'
+        )
+
         items = list(self._cart.values())
         self.tblCart.clearContents()
         self.tblCart.setRowCount(0)
         self.tblCart.setRowCount(len(items))
         for r, item in enumerate(items):
-            self.tblCart.setItem(r, 0, QTableWidgetItem(item.product_name))
+            # Product cell: small rounded photo box on the left + name
+            prod_cell = QWidget()
+            prod_cell.setStyleSheet("background: transparent;")
+            pl = QHBoxLayout(prod_cell)
+            pl.setContentsMargins(6, 4, 6, 4)
+            pl.setSpacing(8)
+
+            thumb_box = QFrame(prod_cell)
+            thumb_box.setFixedSize(36, 36)
+            thumb_box.setStyleSheet(
+                "background-color: #FFFFFF; border-radius: 7px; border: 1px solid rgba(148,163,184,0.32);"
+            )
+            tl = QVBoxLayout(thumb_box)
+            tl.setContentsMargins(1, 1, 1, 1)
+            lbl_thumb = QLabel(thumb_box)
+            lbl_thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl_thumb.setStyleSheet("background: transparent; border: none;")
+            lbl_thumb.setPixmap(
+                get_product_pixmap(item.image, 32, 32, radius=6, fallback_name=item.product_name)
+            )
+            tl.addWidget(lbl_thumb)
+
+            lbl_name = QLabel(item.product_name, prod_cell)
+            lbl_name.setStyleSheet("background: transparent; font-weight: 600;")
+            lbl_name.setToolTip(item.product_name)
+
+            pl.addWidget(thumb_box)
+            pl.addWidget(lbl_name, 1)
+            self.tblCart.setCellWidget(r, 0, prod_cell)
+
             pr = QTableWidgetItem(f"{currency}{item.unit_price:.2f}")
             pr.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.tblCart.setItem(r, 1, pr)
 
-            # Inline - qty + control
+            # Mathematically centered - qty + buttons using crisp SVG icons
             qty_box = QWidget()
+            qty_box.setStyleSheet("background: transparent;")
             ql = QHBoxLayout(qty_box)
-            ql.setContentsMargins(2, 2, 2, 2)
-            ql.setSpacing(4)
-            btn_dec = QPushButton("-")
+            ql.setContentsMargins(4, 2, 4, 2)
+            ql.setSpacing(6)
+            ql.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+            btn_dec = QPushButton(qty_box)
+            btn_dec.setIcon(minus_icon)
+            btn_dec.setIconSize(QSize(12, 12))
             btn_dec.setFixedSize(26, 26)
-            btn_dec.setStyleSheet("padding: 0px; font-size: 14px; font-weight: 800;")
+            btn_dec.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn_dec.setStyleSheet("padding: 0px;")
             btn_dec.clicked.connect(lambda _c, pid=item.product_id: self._adjust_qty(pid, -1))
-            btn_inc = QPushButton("+")
-            btn_inc.setFixedSize(26, 26)
-            btn_inc.setStyleSheet("padding: 0px; font-size: 14px; font-weight: 800;")
-            btn_inc.clicked.connect(lambda _c, pid=item.product_id: self._adjust_qty(pid, +1))
-            ql_lbl = QLabel(str(item.quantity))
+
+            ql_lbl = QLabel(str(item.quantity), qty_box)
             ql_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             ql_lbl.setMinimumWidth(24)
+            ql_lbl.setStyleSheet("background: transparent; font-weight: 700;")
+
+            btn_inc = QPushButton(qty_box)
+            btn_inc.setIcon(plus_icon)
+            btn_inc.setIconSize(QSize(12, 12))
+            btn_inc.setFixedSize(26, 26)
+            btn_inc.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn_inc.setStyleSheet("padding: 0px;")
+            btn_inc.clicked.connect(lambda _c, pid=item.product_id: self._adjust_qty(pid, +1))
+
             ql.addWidget(btn_dec)
             ql.addWidget(ql_lbl)
             ql.addWidget(btn_inc)
@@ -376,13 +563,25 @@ class SalesPage(QWidget):
             lt.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.tblCart.setItem(r, 3, lt)
 
-            btn_rm = QPushButton("✕")
-            btn_rm.setProperty("variant", "danger")
-            btn_rm.setFixedSize(30, 26)
-            btn_rm.setStyleSheet("padding: 0px; font-size: 12px; font-weight: 800;")
+            rm_box = QWidget()
+            rm_box.setObjectName("cartRemoveCell")
+            rm_box.setStyleSheet("QWidget#cartRemoveCell { background: transparent; }")
+            rl = QHBoxLayout(rm_box)
+            rl.setContentsMargins(0, 0, 0, 0)
+            rl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            btn_rm = QPushButton(rm_box)
+            btn_rm.setIcon(remove_icon)
+            btn_rm.setIconSize(QSize(12, 12))
+            btn_rm.setFixedSize(28, 26)
+            btn_rm.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn_rm.setStyleSheet(
+                "QPushButton { background-color: #DC2626; border: none; border-radius: 7px; padding: 0px; }"
+                "QPushButton:hover { background-color: #B91C1C; }"
+            )
             btn_rm.clicked.connect(lambda _c, pid=item.product_id: self._remove_item(pid))
-            self.tblCart.setCellWidget(r, 4, btn_rm)
-            self.tblCart.setRowHeight(r, 38)
+            rl.addWidget(btn_rm)
+            self.tblCart.setCellWidget(r, 4, rm_box)
+            self.tblCart.setRowHeight(r, 48)
 
         self._recalculate_totals()
 
