@@ -491,34 +491,32 @@ class SalesPage(QWidget):
         self.tblCart.setRowCount(0)
         self.tblCart.setRowCount(len(items))
         for r, item in enumerate(items):
-            # Product cell: small rounded photo box on the left + name
+            # Product cell: cleanly centered small rounded photo box on the left + product name
             prod_cell = QWidget()
-            prod_cell.setStyleSheet("background: transparent;")
+            prod_cell.setObjectName("cartProdCell")
+            prod_cell.setStyleSheet("QWidget#cartProdCell { background: transparent; }")
             pl = QHBoxLayout(prod_cell)
-            pl.setContentsMargins(6, 4, 6, 4)
-            pl.setSpacing(8)
+            pl.setContentsMargins(8, 0, 6, 0)
+            pl.setSpacing(10)
+            pl.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft)
 
-            thumb_box = QFrame(prod_cell)
-            thumb_box.setFixedSize(36, 36)
-            thumb_box.setStyleSheet(
-                "background-color: #FFFFFF; border-radius: 7px; border: 1px solid rgba(148,163,184,0.32);"
-            )
-            tl = QVBoxLayout(thumb_box)
-            tl.setContentsMargins(1, 1, 1, 1)
-            lbl_thumb = QLabel(thumb_box)
+            lbl_thumb = QLabel(prod_cell)
+            lbl_thumb.setFixedSize(34, 34)
             lbl_thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            lbl_thumb.setStyleSheet("background: transparent; border: none;")
+            lbl_thumb.setStyleSheet(
+                "background-color: #FFFFFF; border-radius: 7px; border: 1px solid rgba(148,163,184,0.35); padding: 0px;"
+            )
             lbl_thumb.setPixmap(
                 get_product_pixmap(item.image, 32, 32, radius=6, fallback_name=item.product_name)
             )
-            tl.addWidget(lbl_thumb)
 
             lbl_name = QLabel(item.product_name, prod_cell)
+            lbl_name.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft)
             lbl_name.setStyleSheet("background: transparent; font-weight: 600;")
             lbl_name.setToolTip(item.product_name)
 
-            pl.addWidget(thumb_box)
-            pl.addWidget(lbl_name, 1)
+            pl.addWidget(lbl_thumb, 0, Qt.AlignmentFlag.AlignVCenter)
+            pl.addWidget(lbl_name, 1, Qt.AlignmentFlag.AlignVCenter)
             self.tblCart.setCellWidget(r, 0, prod_cell)
 
             pr = QTableWidgetItem(f"{currency}{item.unit_price:.2f}")

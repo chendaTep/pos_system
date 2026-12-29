@@ -11,6 +11,7 @@ from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
     QDialog,
     QFileDialog,
+    QHBoxLayout,
     QHeaderView,
     QLabel,
     QMessageBox,
@@ -219,10 +220,21 @@ class ProductsPage(QWidget):
         self.tblProducts.setRowCount(0)
         self.tblProducts.setRowCount(len(self._products))
         for r, p in enumerate(self._products):
-            thumb = QLabel()
+            thumb_wrap = QWidget()
+            thumb_wrap.setObjectName("prodThumbWrap")
+            thumb_wrap.setStyleSheet("QWidget#prodThumbWrap { background: transparent; }")
+            twl = QHBoxLayout(thumb_wrap)
+            twl.setContentsMargins(0, 0, 0, 0)
+            twl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            thumb = QLabel(thumb_wrap)
+            thumb.setFixedSize(42, 42)
             thumb.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            thumb.setPixmap(get_product_pixmap(p.image, 44, 44, radius=8, fallback_name=p.product_name))
-            self.tblProducts.setCellWidget(r, 0, thumb)
+            thumb.setStyleSheet(
+                "background-color: #FFFFFF; border-radius: 8px; border: 1px solid rgba(148,163,184,0.32); padding: 0px;"
+            )
+            thumb.setPixmap(get_product_pixmap(p.image, 40, 40, radius=7, fallback_name=p.product_name))
+            twl.addWidget(thumb)
+            self.tblProducts.setCellWidget(r, 0, thumb_wrap)
 
             id_item = QTableWidgetItem(str(p.product_id))
             id_item.setData(Qt.ItemDataRole.UserRole, p.product_id)

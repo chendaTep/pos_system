@@ -1,11 +1,12 @@
 """Global smooth floating dropdown enhancer for all QComboBox widgets.
 
-Eliminates Qt's legacy Windows roll-out pre-flash by:
-1. Disabling Qt.UIEffect.UI_AnimateCombo / UI_AnimateMenu globally.
-2. Intercepting MouseButtonPress on each QComboBox so theme styling and
-   opacity=0.0 are applied *before* Qt displays the popup container.
-3. Positioning synchronously 4px below the trigger and running a single
-   clean 90ms opacity fade-in (zero 1-frame flash, zero double jump).
+Works 100% natively on a single click without swallowing MouseButtonPress:
+1. Disables Qt.UIEffect.UI_AnimateCombo / UI_AnimateMenu globally.
+2. On MouseButtonPress (when popup is closed), pre-styles the container and
+   sets opacity=0.0, then returns False so Qt's native C++ mousePressEvent
+   manages popupTimer, single-click open, and click-outside close cleanly.
+3. On container Show, aligns 4px below synchronously and runs one clean
+   85ms fade-in (zero 1-frame flash, zero double-click bug).
 """
 
 from __future__ import annotations
@@ -111,7 +112,7 @@ class _SmoothComboItemDelegate(QStyledItemDelegate):
 
 
 class _SmoothComboController(QObject):
-    """Handles flicker-free popup opening on mouse press, keyboard, or programmatic showPopup."""
+    """Non-invasive observer that pre-themes & fades in Qt's native combo popup on a single click."""
 
     def __init__(self, combo: QComboBox, view: QListView, container: QWidget) -> None:
         super().__init__(combo)
@@ -119,7 +120,6 @@ class _SmoothComboController(QObject):
         self._view = view
         self._container = container
         self._anim: QPropertyAnimation | None = None
-        self._opening = False
 
     def _apply_theme(self) -> None:
         tokens = _active_tokens(self._combo)
@@ -150,57 +150,38 @@ class _SmoothComboController(QObject):
                 target_y = max(avail.top(), top_left.y() - self._container.height() - 4)
         self._container.move(bottom_left.x(), target_y)
 
-    def open_cleanly(self) -> None:
-        if not self._combo.isEnabled() or self._combo.count() == 0:
-            return
-        if self._container.isVisible():
-            self._combo.hidePopup()
-            return
-
-        self._opening = True
-        try:
-            self._apply_theme()
-            self._container.setWindowOpacity(0.0)
-            self._combo.showPopup()
-            self._align_popup()
-
-            if self._anim is not None:
-                self._anim.stop()
-            self._anim = QPropertyAnimation(self._container, b"windowOpacity", self)
-            self._anim.setDuration(85)
-            self._anim.setStartValue(0.0)
-            self._anim.setEndValue(1.0)
-            self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-            self._anim.start()
-        finally:
-            self._opening = False
+    def _start_fade_in(self) -> None:
+        if self._anim is not None:
+            self._anim.stop()
+        self._container.setWindowOpacity(0.0)
+        self._anim = QPropertyAnimation(self._container, b"windowOpacity", self)
+        self._anim.setDuration(85)
+        self._anim.setStartValue(0.0)
+        self._anim.setEndValue(1.0)
+        self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._anim.start()
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched is self._combo:
-            if event.type() == QEvent.Type.MouseButtonPress:
-                if getattr(event, "button", lambda: None)() == Qt.MouseButton.LeftButton:
-                    self._combo.setFocus()
-                    self.open_cleanly()
-                    return True
-            elif event.type() == QEvent.Type.KeyPress:
-                key = getattr(event, "key", lambda: None)()
-                if key in (Qt.Key.Key_Space, Qt.Key.Key_F4):
-                    self.open_cleanly()
-                    return True
+            # Prepare styling & opacity=0.0 BEFORE Qt's native press handler shows the popup,
+            # and NEVER swallow the event so single-click & popupTimer work natively.
+            if event.type() == QEvent.Type.MouseButtonPress and not self._container.isVisible():
+                self._apply_theme()
+                self._container.setWindowOpacity(0.0)
         elif watched is self._container:
-            if event.type() == QEvent.Type.Show and not self._opening:
+            if event.type() == QEvent.Type.Show:
                 self._apply_theme()
                 self._align_popup()
-                self._container.setWindowOpacity(1.0)
+                self._start_fade_in()
             elif event.type() == QEvent.Type.Hide:
                 if self._anim is not None:
                     self._anim.stop()
                 self._container.setWindowOpacity(1.0)
-        return super().eventFilter(watched, event)
+        return False
 
 
 def enhance_combo(combo: QComboBox) -> None:
-    """Upgrade a single QComboBox with a flicker-free, theme-aware floating popup."""
+    """Upgrade a single QComboBox with a single-click, flicker-free floating popup."""
     if combo.property("_smooth_enhanced"):
         return
     combo.setProperty("_smooth_enhanced", True)
