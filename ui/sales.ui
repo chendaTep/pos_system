@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SalesPage</class>
+ <widget class="QWidget" name="pageRoot">
+  <layout class="QVBoxLayout" name="outerLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>20</number></property>
+   <property name="topMargin"><number>16</number></property>
+   <property name="rightMargin"><number>20</number></property>
+   <property name="bottomMargin"><number>18</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="posHeaderRow">
+     <item>
+      <layout class="QVBoxLayout" name="titleCol">
+       <property name="spacing"><number>2</number></property>
+       <item><widget class="QLabel" name="lblPageTitle"><property name="text"><string>Point of Sale (POS)</string></property></widget></item>
+       <item><widget class="QLabel" name="lblPageSub"><property name="text"><string>Scan barcode or click products to build cart, apply discounts, and complete atomic checkout.</string></property></widget></item>
+      </layout>
+     </item>
+     <item><spacer name="spH"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+     <item><widget class="QPushButton" name="btnRecentInvoices"><property name="text"><string>Recent Invoices</string></property></widget></item>
+     <item><widget class="QPushButton" name="btnClearCart"><property name="text"><string>Clear Cart</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="posBodyRow">
+     <property name="spacing"><number>16</number></property>
+     <item stretch="6">
+      <widget class="QFrame" name="catalogCard">
+       <layout class="QVBoxLayout" name="catalogLayout">
+        <property name="spacing"><number>10</number></property>
+        <property name="leftMargin"><number>14</number></property>
+        <property name="topMargin"><number>14</number></property>
+        <property name="rightMargin"><number>14</number></property>
+        <property name="bottomMargin"><number>14</number></property>
+        <item>
+         <layout class="QHBoxLayout" name="scanRow">
+          <item><widget class="QLineEdit" name="txtBarcodeSearch"><property name="placeholderText"><string>Scan barcode or search product name (press Enter to add)...</string></property></widget></item>
+          <item><widget class="QComboBox" name="cmbPosCategory"><property name="minimumSize"><size><width>155</width><height>0</height></size></property></widget></item>
+          <item><widget class="QPushButton" name="btnAddBarcode"><property name="text"><string>Add</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="tblCatalog">
+          <property name="alternatingRowColors"><bool>true</bool></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item stretch="5">
+      <widget class="QFrame" name="cartCard">
+       <property name="minimumSize"><size><width>430</width><height>0</height></size></property>
+       <layout class="QVBoxLayout" name="cartLayout">
+        <property name="spacing"><number>10</number></property>
+        <property name="leftMargin"><number>16</number></property>
+        <property name="topMargin"><number>14</number></property>
+        <property name="rightMargin"><number>16</number></property>
+        <property name="bottomMargin"><number>14</number></property>
+        <item>
+         <layout class="QHBoxLayout" name="customerRow">
+          <item><widget class="QLabel" name="lblCustomer"><property name="text"><string>Customer:</string></property></widget></item>
+          <item><widget class="QComboBox" name="cmbCustomer"/></item>
+          <item><widget class="QPushButton" name="btnQuickCustomer"><property name="text"><string>+ New</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="tblCart">
+          <property name="alternatingRowColors"><bool>true</bool></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="totalsFrame">
+          <layout class="QGridLayout" name="totalsGrid">
+           <property name="verticalSpacing"><number>8</number></property>
+           <property name="horizontalSpacing"><number>10</number></property>
+           <item row="0" column="0"><widget class="QLabel" name="lSub"><property name="text"><string>Subtotal</string></property></widget></item>
+           <item row="0" column="1" colspan="2"><widget class="QLabel" name="lblSubtotal"><property name="text"><string>$0.00</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+           <item row="1" column="0"><widget class="QLabel" name="lDisc"><property name="text"><string>Discount</string></property></widget></item>
+           <item row="1" column="1"><widget class="QDoubleSpinBox" name="spnDiscount"><property name="maximum"><double>999999.99</double></property><property name="decimals"><number>2</number></property></widget></item>
+           <item row="1" column="2">
+            <widget class="QComboBox" name="cmbDiscountMode">
+             <item><property name="text"><string>$ Fixed</string></property></item>
+             <item><property name="text"><string>% Percent</string></property></item>
+            </widget>
+           </item>
+           <item row="2" column="0"><widget class="QLabel" name="lGrand"><property name="text"><string>Grand Total</string></property></widget></item>
+           <item row="2" column="1" colspan="2"><widget class="QLabel" name="posGrandTotalValue"><property name="text"><string>$0.00</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+           <item row="3" column="0"><widget class="QLabel" name="lPaid"><property name="text"><string>Amount Paid</string></property></widget></item>
+           <item row="3" column="1" colspan="2"><widget class="QDoubleSpinBox" name="spnPaidAmount"><property name="maximum"><double>999999.99</double></property><property name="decimals"><number>2</number></property></widget></item>
+           <item row="4" column="0"><widget class="QLabel" name="lChg"><property name="text"><string>Change Due</string></property></widget></item>
+           <item row="4" column="1" colspan="2"><widget class="QLabel" name="posChangeValue"><property name="text"><string>$0.00</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="quickCashRow">
+          <item><widget class="QPushButton" name="btnCashExact"><property name="text"><string>Exact</string></property></widget></item>
+          <item><widget class="QPushButton" name="btnCash10"><property name="text"><string>$10</string></property></widget></item>
+          <item><widget class="QPushButton" name="btnCash20"><property name="text"><string>$20</string></property></widget></item>
+          <item><widget class="QPushButton" name="btnCash50"><property name="text"><string>$50</string></property></widget></item>
+          <item><widget class="QPushButton" name="btnCash100"><property name="text"><string>$100</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnCompleteSale">
+          <property name="text"><string>Complete Sale &amp;&amp; Generate Receipt</string></property>
+          <property name="minimumSize"><size><width>0</width><height>46</height></size></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

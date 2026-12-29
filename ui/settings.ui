@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SettingsPage</class>
+ <widget class="QWidget" name="pageRoot">
+  <layout class="QVBoxLayout" name="outerLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QScrollArea" name="settingsScroll">
+     <property name="widgetResizable"><bool>true</bool></property>
+     <widget class="QWidget" name="scrollInner">
+      <layout class="QVBoxLayout" name="mainLayout">
+       <property name="spacing"><number>16</number></property>
+       <property name="leftMargin"><number>22</number></property>
+       <property name="topMargin"><number>18</number></property>
+       <property name="rightMargin"><number>22</number></property>
+       <property name="bottomMargin"><number>22</number></property>
+       <item>
+        <layout class="QVBoxLayout" name="titleCol">
+         <property name="spacing"><number>2</number></property>
+         <item><widget class="QLabel" name="lblPageTitle"><property name="text"><string>White-Label Brand Studio &amp; Settings</string></property></widget></item>
+         <item><widget class="QLabel" name="lblPageSub"><property name="text"><string>Customize your POS store name, logo, global theme, per-user colors, and MySQL connection — live without restarting.</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="topCardsRow">
+         <property name="spacing"><number>16</number></property>
+         <item>
+          <widget class="QFrame" name="brandCard">
+           <layout class="QVBoxLayout" name="brandCardLayout">
+            <property name="spacing"><number>12</number></property>
+            <property name="leftMargin"><number>18</number></property>
+            <property name="topMargin"><number>16</number></property>
+            <property name="rightMargin"><number>18</number></property>
+            <property name="bottomMargin"><number>16</number></property>
+            <item><widget class="QLabel" name="lblBrandSection"><property name="text"><string>Store Identity &amp; Receipt Branding</string></property></widget></item>
+            <item>
+             <layout class="QFormLayout" name="brandForm">
+              <property name="verticalSpacing"><number>10</number></property>
+              <item row="0" column="0"><widget class="QLabel" name="bl1"><property name="text"><string>POS / Store Name</string></property></widget></item>
+              <item row="0" column="1"><widget class="QLineEdit" name="txtStoreName"><property name="placeholderText"><string>e.g. NovaMart POS, Sunrise Market...</string></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="bl2"><property name="text"><string>Tagline</string></property></widget></item>
+              <item row="1" column="1"><widget class="QLineEdit" name="txtTagline"/></item>
+              <item row="2" column="0"><widget class="QLabel" name="bl3"><property name="text"><string>Store Phone</string></property></widget></item>
+              <item row="2" column="1"><widget class="QLineEdit" name="txtStorePhone"/></item>
+              <item row="3" column="0"><widget class="QLabel" name="bl4"><property name="text"><string>Store Address</string></property></widget></item>
+              <item row="3" column="1"><widget class="QLineEdit" name="txtStoreAddress"/></item>
+              <item row="4" column="0"><widget class="QLabel" name="bl5"><property name="text"><string>Receipt Footer</string></property></widget></item>
+              <item row="4" column="1"><widget class="QLineEdit" name="txtReceiptFooter"/></item>
+              <item row="5" column="0"><widget class="QLabel" name="bl6"><property name="text"><string>Currency / Low-Stock</string></property></widget></item>
+              <item row="5" column="1">
+               <layout class="QHBoxLayout" name="curRow">
+                <item><widget class="QLineEdit" name="txtCurrency"><property name="maximumSize"><size><width>70</width><height>16777215</height></size></property></widget></item>
+                <item><widget class="QLabel" name="blLow"><property name="text"><string>Low-Stock Threshold:</string></property></widget></item>
+                <item><widget class="QSpinBox" name="spnLowStock"><property name="minimum"><number>1</number></property><property name="maximum"><number>500</number></property><property name="value"><number>10</number></property></widget></item>
+               </layout>
+              </item>
+              <item row="6" column="0"><widget class="QLabel" name="bl7"><property name="text"><string>Store Logo</string></property></widget></item>
+              <item row="6" column="1">
+               <layout class="QHBoxLayout" name="logoRow">
+                <item><widget class="QLineEdit" name="txtLogoPath"><property name="readOnly"><bool>true</bool></property><property name="placeholderText"><string>Optional custom logo image</string></property></widget></item>
+                <item><widget class="QPushButton" name="btnBrowseLogo"><property name="text"><string>Upload...</string></property></widget></item>
+                <item><widget class="QPushButton" name="btnClearLogo"><property name="text"><string>Reset</string></property></widget></item>
+               </layout>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="brandBtnRow">
+              <item><spacer name="bsp1"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+              <item><widget class="QPushButton" name="btnSaveBranding"><property name="text"><string>Save Store Identity</string></property></widget></item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="themeCard">
+           <layout class="QVBoxLayout" name="themeCardLayout">
+            <property name="spacing"><number>12</number></property>
+            <property name="leftMargin"><number>18</number></property>
+            <property name="topMargin"><number>16</number></property>
+            <property name="rightMargin"><number>18</number></property>
+            <property name="bottomMargin"><number>16</number></property>
+            <item><widget class="QLabel" name="lblThemeSection"><property name="text"><string>Color Theme Studio (Store Default &amp; Per-User)</string></property></widget></item>
+            <item>
+             <layout class="QFormLayout" name="themeForm">
+              <property name="verticalSpacing"><number>10</number></property>
+              <item row="0" column="0"><widget class="QLabel" name="tl0"><property name="text"><string>Customize For</string></property></widget></item>
+              <item row="0" column="1">
+               <widget class="QComboBox" name="cmbThemeTarget">
+                <item><property name="text"><string>Store Default (All Users)</string></property></item>
+                <item><property name="text"><string>My Personal Profile (Current User)</string></property></item>
+               </widget>
+              </item>
+              <item row="1" column="0"><widget class="QLabel" name="tl1"><property name="text"><string>Theme Preset</string></property></widget></item>
+              <item row="1" column="1"><widget class="QComboBox" name="cmbPreset"/></item>
+              <item row="2" column="0"><widget class="QLabel" name="tl2"><property name="text"><string>Surface Mode</string></property></widget></item>
+              <item row="2" column="1">
+               <widget class="QComboBox" name="cmbMode">
+                <item><property name="text"><string>Light Mode</string></property></item>
+                <item><property name="text"><string>Dark Mode</string></property></item>
+               </widget>
+              </item>
+              <item row="3" column="0"><widget class="QLabel" name="tl3"><property name="text"><string>Sidebar Color</string></property></widget></item>
+              <item row="3" column="1">
+               <layout class="QHBoxLayout" name="cRow1">
+                <item><widget class="QLineEdit" name="txtSidebarColor"/></item>
+                <item><widget class="QPushButton" name="btnPickSidebar"><property name="text"><string>Pick</string></property></widget></item>
+               </layout>
+              </item>
+              <item row="4" column="0"><widget class="QLabel" name="tl4"><property name="text"><string>Primary Accent</string></property></widget></item>
+              <item row="4" column="1">
+               <layout class="QHBoxLayout" name="cRow2">
+                <item><widget class="QLineEdit" name="txtPrimaryColor"/></item>
+                <item><widget class="QPushButton" name="btnPickPrimary"><property name="text"><string>Pick</string></property></widget></item>
+               </layout>
+              </item>
+              <item row="5" column="0"><widget class="QLabel" name="tl5"><property name="text"><string>Secondary Accent</string></property></widget></item>
+              <item row="5" column="1">
+               <layout class="QHBoxLayout" name="cRow3">
+                <item><widget class="QLineEdit" name="txtSecondaryColor"/></item>
+                <item><widget class="QPushButton" name="btnPickSecondary"><property name="text"><string>Pick</string></property></widget></item>
+               </layout>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblColorPreviewStrip">
+              <property name="minimumSize"><size><width>0</width><height>36</height></size></property>
+              <property name="alignment"><set>Qt::AlignCenter</set></property>
+              <property name="text"><string>Live Palette Preview</string></property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="themeBtnRow">
+              <item><widget class="QPushButton" name="btnResetUserTheme"><property name="text"><string>Use Store Default</string></property></widget></item>
+              <item><spacer name="tsp1"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+              <item><widget class="QPushButton" name="btnApplyTheme"><property name="text"><string>Apply Theme Live</string></property></widget></item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QFrame" name="dbCard">
+         <layout class="QVBoxLayout" name="dbCardLayout">
+          <property name="spacing"><number>12</number></property>
+          <property name="leftMargin"><number>18</number></property>
+          <property name="topMargin"><number>16</number></property>
+          <property name="rightMargin"><number>18</number></property>
+          <property name="bottomMargin"><number>16</number></property>
+          <item><widget class="QLabel" name="lblDbSection"><property name="text"><string>MySQL Database Connection (.env)</string></property></widget></item>
+          <item>
+           <layout class="QHBoxLayout" name="dbGridRow">
+            <property name="spacing"><number>10</number></property>
+            <item><widget class="QLineEdit" name="txtDbHost"><property name="placeholderText"><string>Host (127.0.0.1)</string></property></widget></item>
+            <item><widget class="QSpinBox" name="spnDbPort"><property name="minimum"><number>1</number></property><property name="maximum"><number>65535</number></property><property name="value"><number>3306</number></property></widget></item>
+            <item><widget class="QLineEdit" name="txtDbUser"><property name="placeholderText"><string>User (root)</string></property></widget></item>
+            <item><widget class="QLineEdit" name="txtDbPassword"><property name="echoMode"><enum>QLineEdit::Password</enum></property><property name="placeholderText"><string>Password</string></property></widget></item>
+            <item><widget class="QLineEdit" name="txtDbName"><property name="placeholderText"><string>Database (minimart_db)</string></property></widget></item>
+            <item><widget class="QPushButton" name="btnTestDb"><property name="text"><string>Test</string></property></widget></item>
+            <item><widget class="QPushButton" name="btnSaveDb"><property name="text"><string>Save .env</string></property></widget></item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

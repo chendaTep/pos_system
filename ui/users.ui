@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>UsersPage</class>
+ <widget class="QWidget" name="pageRoot">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>14</number></property>
+   <property name="leftMargin"><number>22</number></property>
+   <property name="topMargin"><number>18</number></property>
+   <property name="rightMargin"><number>22</number></property>
+   <property name="bottomMargin"><number>22</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="topRow">
+     <item>
+      <layout class="QVBoxLayout" name="titleCol">
+       <property name="spacing"><number>2</number></property>
+       <item><widget class="QLabel" name="lblPageTitle"><property name="text"><string>User Management (Admin Only)</string></property></widget></item>
+       <item><widget class="QLabel" name="lblPageSub"><property name="text"><string>Create Admin and Cashier accounts, update roles, reset passwords, or deactivate users.</string></property></widget></item>
+      </layout>
+     </item>
+     <item><spacer name="sp1"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+     <item><widget class="QPushButton" name="btnAddUser"><property name="text"><string>+ Create User</string></property></widget></item>
+     <item><widget class="QPushButton" name="btnEditUser"><property name="text"><string>Edit / Reset Password</string></property></widget></item>
+     <item><widget class="QPushButton" name="btnToggleActive"><property name="text"><string>Activate / Deactivate</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="filterCard">
+     <layout class="QHBoxLayout" name="filterLayout">
+      <property name="leftMargin"><number>14</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>14</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item><widget class="QLineEdit" name="txtSearch"><property name="placeholderText"><string>Search users by username, full name, or role...</string></property></widget></item>
+      <item><widget class="QPushButton" name="btnRefresh"><property name="text"><string>Refresh</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="tableCard">
+     <layout class="QVBoxLayout" name="tableLayout">
+      <property name="leftMargin"><number>14</number></property>
+      <property name="topMargin"><number>14</number></property>
+      <property name="rightMargin"><number>14</number></property>
+      <property name="bottomMargin"><number>14</number></property>
+      <item>
+       <widget class="QTableWidget" name="tblUsers">
+        <property name="alternatingRowColors"><bool>true</bool></property>
+        <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+        <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+        <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

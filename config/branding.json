@@ -1,0 +1,30 @@
+{
+  "store": {
+    "app_name": "Kok Brarm Mart",
+    "tagline": "Smart retail point-of-sale & live inventory suite.",
+    "store_address": "No. 168 Norodom Blvd, Phnom Penh",
+    "store_phone": "+855 23 990 128",
+    "logo_path": "",
+    "currency_symbol": "$",
+    "receipt_footer": "Thank you for shopping at NovaMart! Please come again.",
+    "low_stock_threshold": 10,
+    "theme": {
+      "preset_id": "midnight_teal",
+      "sidebar_bg": "#111827",
+      "primary": "#0D9488",
+      "secondary": "#4F46E5",
+      "mode": "light"
+    }
+  },
+  "user_profiles": {
+    "1": {
+      "use_store_default": false,
+      "custom_app_name": "KokBrarm Mart",
+      "preset_id": "midnight_teal",
+      "sidebar_bg": "#111827",
+      "primary": "#0D9488",
+      "secondary": "#4F46E5",
+      "mode": "light"
+    }
+  }
+}

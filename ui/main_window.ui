@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>1360</width><height>820</height></rect>
+  </property>
+  <property name="minimumSize"><size><width>1120</width><height>680</height></size></property>
+  <property name="windowTitle"><string>NovaMart POS</string></property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QHBoxLayout" name="shellLayout">
+    <property name="spacing"><number>0</number></property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
+    <item>
+     <widget class="QFrame" name="sidebarFrame">
+      <property name="minimumSize"><size><width>254</width><height>0</height></size></property>
+      <property name="maximumSize"><size><width>254</width><height>16777215</height></size></property>
+      <layout class="QVBoxLayout" name="sidebarLayout">
+       <property name="spacing"><number>6</number></property>
+       <property name="leftMargin"><number>14</number></property>
+       <property name="topMargin"><number>18</number></property>
+       <property name="rightMargin"><number>14</number></property>
+       <property name="bottomMargin"><number>16</number></property>
+       <item>
+        <layout class="QHBoxLayout" name="brandRow">
+         <property name="spacing"><number>10</number></property>
+         <item>
+          <widget class="QFrame" name="brandBadge">
+           <property name="minimumSize"><size><width>40</width><height>40</height></size></property>
+           <property name="maximumSize"><size><width>40</width><height>40</height></size></property>
+           <layout class="QVBoxLayout" name="logoInnerLayout">
+            <property name="leftMargin"><number>2</number></property>
+            <property name="topMargin"><number>2</number></property>
+            <property name="rightMargin"><number>2</number></property>
+            <property name="bottomMargin"><number>2</number></property>
+            <item>
+             <widget class="QLabel" name="brandMonogram">
+              <property name="text"><string>NM</string></property>
+              <property name="alignment"><set>Qt::AlignCenter</set></property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="brandTextCol">
+           <property name="spacing"><number>0</number></property>
+           <item>
+            <widget class="QLabel" name="brandNameLabel">
+             <property name="text"><string>NovaMart POS</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="brandTagLabel">
+             <property name="text"><string>POS &amp; Inventory</string></property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QFrame" name="sidebarDivider">
+         <property name="frameShape"><enum>QFrame::HLine</enum></property>
+        </widget>
+       </item>
+       <item><widget class="QPushButton" name="btnNavDashboard"><property name="text"><string>  Dashboard</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavSales"><property name="text"><string>  Sales / POS</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavProducts"><property name="text"><string>  Products</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavCategories"><property name="text"><string>  Categories</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavSuppliers"><property name="text"><string>  Suppliers</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavCustomers"><property name="text"><string>  Customers</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavInventory"><property name="text"><string>  Stock / Inventory</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavReports"><property name="text"><string>  Reports</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavUsers"><property name="text"><string>  Users</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btnNavSettings"><property name="text"><string>  Brand &amp;&amp; Settings</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item>
+        <spacer name="sidebarSpacer">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnLogout">
+         <property name="text"><string>  Log Out</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QVBoxLayout" name="contentColumn">
+      <property name="spacing"><number>0</number></property>
+      <item>
+       <widget class="QFrame" name="topHeaderFrame">
+        <property name="minimumSize"><size><width>0</width><height>64</height></size></property>
+        <property name="maximumSize"><size><width>16777215</width><height>64</height></size></property>
+        <layout class="QHBoxLayout" name="headerLayout">
+         <property name="spacing"><number>12</number></property>
+         <property name="leftMargin"><number>22</number></property>
+         <property name="topMargin"><number>10</number></property>
+         <property name="rightMargin"><number>22</number></property>
+         <property name="bottomMargin"><number>10</number></property>
+         <item>
+          <widget class="QLabel" name="headerTitleLabel">
+           <property name="text"><string>Dashboard</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="headerDateLabel">
+           <property name="text"><string>Dec 28, 2026</string></property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="headerSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="globalSearchInput">
+           <property name="minimumSize"><size><width>260</width><height>36</height></size></property>
+           <property name="maximumSize"><size><width>340</width><height>36</height></size></property>
+           <property name="placeholderText"><string>Search products, barcode, or customers...</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnQuickTheme">
+           <property name="text"><string>Customize Theme</string></property>
+           <property name="minimumSize"><size><width>0</width><height>36</height></size></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="userMenuButton">
+           <property name="text"><string>Admin</string></property>
+           <property name="minimumSize"><size><width>0</width><height>36</height></size></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QStackedWidget" name="pageStack"/>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

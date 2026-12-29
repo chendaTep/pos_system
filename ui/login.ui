@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LoginDialog</class>
+ <widget class="QDialog" name="LoginDialog">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>820</width><height>500</height></rect>
+  </property>
+  <property name="windowTitle"><string>Sign In — POS</string></property>
+  <layout class="QHBoxLayout" name="rootLayout">
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>16</number></property>
+   <property name="topMargin"><number>16</number></property>
+   <property name="rightMargin"><number>16</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+   <item>
+    <widget class="QFrame" name="loginBrandPanel">
+     <property name="minimumSize"><size><width>340</width><height>0</height></size></property>
+     <property name="maximumSize"><size><width>360</width><height>16777215</height></size></property>
+     <layout class="QVBoxLayout" name="brandPanelLayout">
+      <property name="spacing"><number>16</number></property>
+      <property name="leftMargin"><number>32</number></property>
+      <property name="topMargin"><number>36</number></property>
+      <property name="rightMargin"><number>32</number></property>
+      <property name="bottomMargin"><number>36</number></property>
+      <item>
+       <widget class="QFrame" name="brandBadge">
+        <property name="minimumSize"><size><width>56</width><height>56</height></size></property>
+        <property name="maximumSize"><size><width>56</width><height>56</height></size></property>
+        <layout class="QVBoxLayout" name="badgeLayout">
+         <item>
+          <widget class="QLabel" name="brandMonogram">
+           <property name="text"><string>NM</string></property>
+           <property name="alignment"><set>Qt::AlignCenter</set></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="loginBrandTitle">
+        <property name="text"><string>NovaMart POS</string></property>
+        <property name="styleSheet"><string>color:#FFFFFF;font-size:26px;font-weight:800;background:transparent;</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="loginBrandTagline">
+        <property name="text"><string>Smart retail point-of-sale &amp; live inventory suite. Customize store branding and per-user color themes anytime.</string></property>
+        <property name="styleSheet"><string>color:#CBD5E1;font-size:13px;background:transparent;</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="brandSpacer">
+        <property name="orientation"><enum>Qt::Vertical</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="loginFeatureNotes">
+        <property name="text"><string>• Real-time MySQL inventory &amp; transactions
+• Role-based Admin &amp; Cashier access
+• Customizable per-user themes &amp; store identity</string></property>
+        <property name="styleSheet"><string>color:#94A3B8;font-size:12px;background:transparent;</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="loginFormPanel">
+     <layout class="QVBoxLayout" name="formPanelLayout">
+      <property name="spacing"><number>12</number></property>
+      <property name="leftMargin"><number>40</number></property>
+      <property name="topMargin"><number>40</number></property>
+      <property name="rightMargin"><number>40</number></property>
+      <property name="bottomMargin"><number>36</number></property>
+      <item>
+       <widget class="QLabel" name="lblWelcomeBack">
+        <property name="text"><string>Welcome Back</string></property>
+        <property name="property" stdset="0"><string>pageHeading</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblSignInSub">
+        <property name="text"><string>Sign in with your Admin or Cashier account to continue.</string></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="topSpacer">
+        <property name="orientation"><enum>Qt::Vertical</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>12</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblUsername">
+        <property name="text"><string>Username</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtUsername">
+        <property name="placeholderText"><string>Enter username (e.g. admin or cashier)</string></property>
+        <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblPassword">
+        <property name="text"><string>Password</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtPassword">
+        <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+        <property name="placeholderText"><string>Enter password</string></property>
+        <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="chkShowPassword">
+        <property name="text"><string>Show password</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblError">
+        <property name="text"><string></string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLogin">
+        <property name="text"><string>Sign In</string></property>
+        <property name="minimumSize"><size><width>0</width><height>42</height></size></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="bottomSpacer">
+        <property name="orientation"><enum>Qt::Vertical</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>16</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="loginFooterRow">
+        <item>
+         <widget class="QPushButton" name="btnDbConfig">
+          <property name="text"><string>Database Settings</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="footerHSpacer">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="lblDemoHint">
+          <property name="text"><string>Demo: admin / admin123  |  cashier / cashier123</string></property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
